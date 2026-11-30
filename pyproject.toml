@@ -1,3 +1,0 @@
-[tool.black]
-# keep ''' docstrings and single-quoted strings as written
-skip-string-normalization = true
