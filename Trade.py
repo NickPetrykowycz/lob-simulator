@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from Order import Side
 
 @dataclass (frozen=True)
 class Trade:
@@ -9,4 +10,4 @@ class Trade:
     quantity:       int
     buy_order_id:   int
     sell_order_id:  int
-    aggressor_side: str     # 'buy' or 'sell', indicates which side initiated the trade
+    aggressor_side: Side    # 'buy' or 'sell', indicates which side initiated the trade

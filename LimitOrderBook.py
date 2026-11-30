@@ -5,7 +5,7 @@ from enum import Enum
 from itertools import count
 
 from SideBook import BuyBook, SellBook
-lazy from Order import Order
+lazy from Order import Order, OrderType, Side
 
 class BookState(Enum):
     AUCTION = 'auction' # accepts orders, no matching until the uncross
@@ -69,16 +69,16 @@ class LimitOrderBook():
             print(f"Cannot add order. Order book {self.name} is Closed.")
             return
 
-        if order.order_type == 'market':
+        if order.order_type == OrderType.MARKET:
             raise NotImplementedError("Market orders need matching, which isn't built yet.")
 
         if order.order_id is not None:
             raise ValueError("Order already has an id; it has been submitted before.")
         order.order_id = next(self._order_ids)
 
-        if order.side == 'buy':
+        if order.side == Side.BUY:
             self.buy_book.add_order(order)
-        elif order.side == 'sell':
+        elif order.side == Side.SELL:
             self.sell_book.add_order(order)
         else:
             raise ValueError(f"Invalid order side: {order.side}. Must be 'buy' or 'sell'.")
