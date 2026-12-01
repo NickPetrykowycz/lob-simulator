@@ -4,8 +4,9 @@
 from enum import Enum
 from itertools import count
 
+from PriceTimeMatcher import PriceTimeMatcher
 from SideBook import BuyBook, SellBook
-lazy from Order import Order, OrderType, Side
+lazy from Order import Order, OrderType, Side, TimeInForce
 
 class BookState(Enum):
     AUCTION = 'auction' # accepts orders, no matching until the uncross
@@ -21,7 +22,8 @@ class LimitOrderBook():
         self.state      = BookState.CLOSED
         self.buy_book   = BuyBook()
         self.sell_book  = SellBook()
-        self._order_ids  = count(1)  # simple counter for generating unique order IDs
+        self._order_ids = count(1)              # simple counter for generating unique order IDs (can probs be updated later to hash)
+        self.matcher    = PriceTimeMatcher(buy_book = self.buy_book, sell_book = self.sell_book)      
 
         if self.name == "":
             raise ValueError("Order book name cannot be empty.")
@@ -76,16 +78,30 @@ class LimitOrderBook():
             raise ValueError("Order already has an id; it has been submitted before.")
         order.order_id = next(self._order_ids)
 
+        if order.side != Side.BUY and order.side != Side.SELL:
+            raise TypeError(f"Order must be a Buy or Sell order, received {order.order_type} order.")
+
+        # match the order if possible
+        trades = self.matcher.match(order)
+
+        # trade is not completely fufilled
+        if order.quantity > 0:
+
+            # only add remaining order to book if limit order, rest of market order gets cancelled.
+            if order.order_type == OrderType.LIMIT and order.time_in_force == TimeInForce.DAY:
+                self._rest(order)
+
+        return trades
+
+    def _rest(self, order: Order): 
         if order.side == Side.BUY:
             self.buy_book.add_order(order)
         elif order.side == Side.SELL:
             self.sell_book.add_order(order)
         else:
-            raise ValueError(f"Invalid order side: {order.side}. Must be 'buy' or 'sell'.")
-
-        price = round(order.price * self.tick_size, 10)
-        print(f"Added {order.order_type} {order.side} order: {order.quantity} @ {price}. Time in force: {order.time_in_force}")
-
+            raise TypeError(f"Order must be a Buy or Sell order, received {order.order_type} order.")
+    
+        
     def add_orders(self, orders: list[Order]):
         ''' Adds multiple orders to the book '''
 

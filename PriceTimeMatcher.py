@@ -45,9 +45,8 @@ class PriceTimeMatcher():
 
             # case 1: there are no sell orders to match with this buy order
             if not best_sell_order or order.price < best_sell_order.price:
-                print(f"No sell orders available to match. Adding buy order {order.price} @ {order.quantity} to Buy Book.")
-                self.buy_book.add_order(order)
-                return trades
+                print(f"No more crossing sell orders for buy order {order.order_id}.")
+                break
 
             # case 2: there is at least 1 match for this buy order and a trade can occur
             elif order.price >= best_sell_order.price:
@@ -96,9 +95,8 @@ class PriceTimeMatcher():
 
             # case 1: there are no buy orders to match with this sell order
             if not best_buy_order or order.price > best_buy_order.price:
-                print(f"No buy orders available to match. Adding sell order {order.price} @ {order.quantity} to Sell Book.")
-                self.sell_book.add_order(order)
-                return trades
+                print(f"No more crossing buy orders for sell order {order.order_id}.")
+                break
 
             # case 2: there is at least 1 match for this sell order and a trade can occur
             elif order.price <= best_buy_order.price:
